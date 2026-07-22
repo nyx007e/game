@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supernatural Cluedo — Supernatural Nyomozás (rajongói játék, online)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120f18;
+  --bg2:#1a1424;
+  --panel:#1c1826;
+  --panel2:#241f33;
+  --panel-line:#3a3250;
+  --parchment:#ece3c8;
+  --parchment-dark:#d9cca0;
+  --ink:#2a2118;
+  --ember:#b6432f;
+  --ember-bright:#e0693f;
+  --gold:#c9a84c;
+  --teal:#5c9b8f;
+  --muted:#9b93ad;
+  --shadow: 0 10px 30px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 20% -10%, rgba(182,67,47,.10), transparent 45%),
+    radial-gradient(ellipse at 90% 110%, rgba(92,155,143,.08), transparent 50%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+  color:var(--parchment);
+  font-family:'EB Garamond', serif;
+  font-size:18px;
+  line-height:1.5;
+}
+h1,h2,h3,.disp{font-family:'Cinzel',serif; letter-spacing:.03em;}
+.title-font{font-family:'Cinzel Decorative',serif;}
+button{font-family:'EB Garamond',serif; cursor:pointer;}
+::selection{background:var(--ember); color:#fff;}
+
+#app{max-width:1180px; margin:0 auto; padding:28px 20px 60px;}
+
+.crest{text-align:center; margin-bottom:22px;}
+.crest .eyebrow{color:var(--gold); text-transform:uppercase; letter-spacing:.35em; font-size:12px; font-family:'Cinzel',serif;}
+.crest h1{font-size:clamp(30px,5vw,52px); margin:6px 0 4px; color:var(--parchment); text-shadow:0 0 24px rgba(182,67,47,.35);}
+.crest .sub{color:var(--muted); font-style:italic;}
+
+.card-panel{
+  background:linear-gradient(180deg, var(--panel), var(--panel2));
+  border:1px solid var(--panel-line); border-radius:10px; box-shadow:var(--shadow); padding:24px;
+}
+.parch{
+  background:radial-gradient(circle at 20% 20%, rgba(0,0,0,.04), transparent 40%), var(--parchment);
+  color:var(--ink); border-radius:6px;
+  box-shadow: inset 0 0 40px rgba(90,60,20,.15), var(--shadow); padding:18px;
+}
+
+.home-choice{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:20px;}
+.home-card{
+  flex:1 1 260px; max-width:320px; background:var(--panel2); border:1px solid var(--panel-line);
+  border-radius:10px; padding:24px; text-align:center; transition:.15s;
+}
+.home-card:hover{border-color:var(--gold);}
+.home-card .icon{font-size:38px; margin-bottom:8px;}
+.home-card h3{margin:6px 0;}
+.home-card p{color:var(--muted); font-size:14px; min-height:40px;}
+
+.pill-btn{
+  background:var(--panel2); border:1px solid var(--panel-line); color:var(--parchment);
+  padding:14px 22px; border-radius:999px; font-family:'Cinzel',serif; font-size:17px; transition:.15s;
+}
+.pill-btn:hover{border-color:var(--gold); color:var(--gold);}
+.pill-btn.active{background:var(--ember); border-color:var(--ember-bright); color:#fff;}
+
+.name-row{display:flex; flex-direction:column; gap:10px; margin:14px 0;}
+.name-row input[type=text]{
+  padding:12px 14px; border-radius:6px; border:1px solid var(--panel-line);
+  background:var(--bg); color:var(--parchment); font-family:'EB Garamond',serif; font-size:17px;
+}
+.code-input{
+  padding:14px; border-radius:8px; border:1px solid var(--panel-line); background:var(--bg);
+  color:var(--gold); font-family:'Cinzel',serif; font-size:26px; letter-spacing:.25em; text-align:center;
+  text-transform:uppercase; width:100%;
+}
+.suspect-grid{display:flex; flex-wrap:wrap; gap:6px; justify-content:center;}
+.suspect-chip{border:1px solid var(--panel-line); background:var(--bg); color:var(--muted); padding:8px 12px; border-radius:20px; font-size:14px;}
+.suspect-chip.sel{background:var(--ember); border-color:var(--ember-bright); color:#fff;}
+.suspect-chip.taken{opacity:.25; cursor:not-allowed;}
+
+.big-btn{
+  display:block; margin:22px auto 0; background:linear-gradient(180deg,var(--ember-bright),var(--ember));
+  color:#fff; border:none; padding:14px 34px; border-radius:8px; font-family:'Cinzel',serif;
+  font-size:18px; letter-spacing:.05em; box-shadow:0 6px 18px rgba(182,67,47,.35);
+}
+.big-btn:hover{filter:brightness(1.08);}
+.big-btn:disabled{opacity:.35; cursor:not-allowed;}
+.ghost-btn{background:transparent; border:1px solid var(--panel-line); color:var(--muted); padding:10px 18px; border-radius:8px; font-family:'Cinzel',serif; font-size:14px;}
+.ghost-btn:hover{color:var(--parchment); border-color:var(--gold);}
+
+.err{color:var(--ember-bright); text-align:center; margin-top:10px; font-style:italic; min-height:1.2em;}
+
+.code-display{
+  text-align:center; margin:20px auto; background:var(--bg); border:2px dashed var(--gold); border-radius:10px;
+  padding:22px; max-width:340px;
+}
+.code-display .code{font-family:'Cinzel Decorative',serif; font-size:44px; letter-spacing:.2em; color:var(--gold);}
+.code-display .hint{color:var(--muted); font-size:13px; margin-top:6px;}
+
+.lobby-list{display:flex; flex-direction:column; gap:8px; margin:18px 0;}
+.lobby-row{
+  display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--panel-line);
+  border-radius:8px; padding:10px 14px;
+}
+.lobby-row .who{flex:1;}
+.lobby-row .host-tag{font-size:11px; color:var(--gold); text-transform:uppercase; letter-spacing:.08em;}
+.waiting-note{text-align:center; color:var(--muted); font-style:italic; margin-top:14px;}
+.dot-pulse{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--ember-bright); margin-right:6px; animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:.3;} 50%{opacity:1;}}
+
+.gate-wrap{text-align:center; padding:50px 20px;}
+.gate-wrap .seal{
+  width:100px; height:100px; margin:0 auto 20px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--ember-bright), var(--ember) 60%, #6e2216 100%);
+  display:flex; align-items:center; justify-content:center; font-size:40px;
+  box-shadow:0 0 40px rgba(182,67,47,.5), inset 0 0 12px rgba(0,0,0,.4);
+}
+
+.turn-header{
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--panel-line);
+}
+.turn-header .who{font-size:22px;}
+.turn-header .who b{color:var(--gold);}
+.badge{display:inline-block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; background:var(--panel2); border:1px solid var(--panel-line); padding:4px 10px; border-radius:20px; color:var(--muted);}
+.badge.out{background:var(--ember); color:#fff; border-color:var(--ember-bright);}
+.badge.mine{background:var(--teal); color:#0c1a17; border-color:#7fc4b5;}
+
+.layout{display:grid; grid-template-columns:1.5fr 1fr; gap:22px;}
+@media (max-width:860px){.layout{grid-template-columns:1fr;}}
+
+.board{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+.room{
+  background:var(--panel2); border:1px solid var(--panel-line); border-radius:8px; padding:14px 10px;
+  text-align:center; min-height:96px; display:flex; flex-direction:column; justify-content:center; gap:6px;
+  position:relative; transition:.15s;
+}
+.room.clickable:hover{border-color:var(--gold); cursor:pointer;}
+.room.here{border-color:var(--ember-bright); box-shadow:0 0 0 1px var(--ember-bright), 0 0 18px rgba(182,67,47,.35);}
+.room .icon{font-size:26px;}
+.room .name{font-family:'Cinzel',serif; font-size:13px;}
+.tokens{display:flex; gap:3px; justify-content:center; flex-wrap:wrap; position:absolute; bottom:5px; left:0; right:0;}
+.tok{width:16px;height:16px;border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;color:#fff;border:1px solid rgba(255,255,255,.4);}
+
+.section-title{font-size:14px; text-transform:uppercase; letter-spacing:.12em; color:var(--gold); margin:22px 0 10px;}
+
+.choice-grid{display:flex; flex-wrap:wrap; gap:8px;}
+.choice{border:1px solid var(--panel-line); background:var(--bg); color:var(--parchment); padding:8px 12px; border-radius:8px; font-size:14px; display:flex; align-items:center; gap:6px;}
+.choice:hover{border-color:var(--gold);}
+.choice.sel{background:var(--ember); border-color:var(--ember-bright); color:#fff;}
+.choice.disabled{opacity:.3; cursor:not-allowed;}
+
+.actions-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;}
+
+.side-panel{display:flex; flex-direction:column; gap:16px;}
+.hand-box{position:relative;}
+.hand-cards{display:flex; flex-wrap:wrap; gap:8px; filter:blur(9px); transition:filter .2s; pointer-events:none;}
+.hand-cards.shown{filter:blur(0); pointer-events:auto;}
+.hand-card{background:var(--parchment); color:var(--ink); border-radius:6px; padding:8px 10px; font-size:13px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(0,0,0,.3); min-width:80px;}
+.reveal-toggle{margin-top:8px;}
+
+.log-box{max-height:220px; overflow-y:auto; font-size:14px; color:var(--muted);}
+.log-box div{padding:5px 0; border-bottom:1px dashed var(--panel-line);}
+.log-box div:last-child{border-bottom:none;}
+.log-box b{color:var(--parchment);}
+
+.notebook{overflow-x:auto;}
+table.nb{border-collapse:collapse; width:100%; font-size:13px;}
+table.nb th,table.nb td{border:1px solid #c9bb8f; padding:5px 6px; text-align:center;}
+table.nb thead th{background:var(--parchment-dark); font-family:'Cinzel',serif; font-size:12px;}
+table.nb td.label{text-align:left; white-space:nowrap; font-size:13px;}
+.nb-cell{cursor:pointer; user-select:none; font-weight:700;}
+.nb-cell.x{color:var(--ember);}
+.nb-cell.check{color:#2f6b2f;}
+
+.spectator-wrap{text-align:center; padding:30px 10px;}
+.spectator-wrap .seal{width:76px; height:76px; margin:0 auto 16px; border-radius:50%; background:radial-gradient(circle at 35% 30%, var(--teal), #2f5750 100%); display:flex; align-items:center; justify-content:center; font-size:30px;}
+
+#modal-root{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(6,4,10,.72); z-index:50; padding:20px;}
+#modal-root.open{display:flex;}
+.modal-box{max-width:480px; width:100%;}
+.modal-box h3{margin-top:0;}
+.modal-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:18px;}
+
+.card-reveal{background:var(--panel2); border:2px solid var(--gold); border-radius:8px; padding:16px; text-align:center; margin:14px 0;}
+.card-reveal .icon{font-size:38px;}
+.card-reveal .name{font-family:'Cinzel',serif; font-size:18px; color:var(--gold);}
+
+.topbar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;}
+.topbar .room-chip{font-size:13px; color:var(--muted); letter-spacing:.1em;}
+.topbar .room-chip b{color:var(--gold); letter-spacing:.15em;}
+
+footer{text-align:center; color:var(--muted); font-size:13px; margin-top:40px; font-style:italic;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"><div class="modal-box card-panel" id="modal-content"></div></div>
+
+<script>
+/* ---------- Adatok ---------- */
+const SUSPECTS=[
+ {id:'s1',type:'suspect',name:'Dean Winchester',icon:'🚗',color:'#6b4a2f',desc:'Motoros úton lévő vadász, klasszikus rock és pite kedvelő'},
+ {id:'s2',type:'suspect',name:'Sam Winchester',icon:'📖',color:'#3d5a4c',desc:'Kutatásba temetkező vadász, démonvér a múltjában'},
+ {id:'s3',type:'suspect',name:'Bobby Singer',icon:'🥃',color:'#4a3b2a',desc:'Öreg róka vadász, roncstelep-tulajdonos'},
+ {id:'s4',type:'suspect',name:'Castiel',icon:'👼',color:'#4a6b8a',desc:'Mennyei sereg katonája, kabátban járó angyal'},
+ {id:'s5',type:'suspect',name:'Crowley',icon:'😈',color:'#7a1f2b',desc:'A Pokol koronázatlan királya, mindig van B terve'},
+ {id:'s6',type:'suspect',name:'Ruby',icon:'🩸',color:'#6b2e4b',desc:'Rejtélyes démon, aki hol segít, hol árt'}
+];
+const ROOMS=[
+ {id:'r1',type:'room',name:'Sam szobája',icon:'🛏️'},
+ {id:'r2',type:'room',name:'Bobby roncstelepe',icon:'🚙'},
+ {id:'r3',type:'room',name:'Allan és Joe Vadászkocsmája',icon:'🍺'},
+ {id:'r4',type:'room',name:'Elhagyatott Elmegyógyintézet',icon:'🏚️'},
+ {id:'r5',type:'room',name:'Temető',icon:'⚰️'},
+ {id:'r6',type:'room',name:'Motelszoba (varázskörökkel)',icon:'🏨'},
+ {id:'r7',type:'room',name:'Purgatórium',icon:'🌲'}
+];
+const WEAPONS=[
+ {id:'w1',type:'weapon',name:'Colt',icon:'🔫'},
+ {id:'w2',type:'weapon',name:'Démonölő Kés',icon:'🗡️'},
+ {id:'w3',type:'weapon',name:'Angyali Penge',icon:'⚔️'},
+ {id:'w4',type:'weapon',name:'Sózsák',icon:'🧂'},
+ {id:'w5',type:'weapon',name:'Szentelt Víz',icon:'💧'},
+ {id:'w6',type:'weapon',name:'Boszorkány Csomag',icon:'👝'}
+];
+const ALL_CARDS=[...SUSPECTS,...ROOMS,...WEAPONS];
+const getCard=id=>ALL_CARDS.find(c=>c.id===id);
+const MAX_PLAYERS=SUSPECTS.length;
+const MIN_PLAYERS=3;
+const POLL_MS=2500;
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // kihagyva a félreérthető karakterek (I,O,0,1)
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function makeId(){return 'p'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);}
+function genCode(){let c='';for(let i=0;i<5;i++)c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];return c;}
+
+/* ---------- Megosztott tárolás (window.storage) ----------
+   A közös szobaállapot minden játékos eszközén elérhető, mert
+   "shared" módban tároljuk — így egy kóddal bárki csatlakozhat,
+   nem kell közös eszköz vagy a képernyő továbbadása. Ingyenes,
+   nincs szükség külön szerverre vagy fiókra a résztvevők részéről. */
+async function loadRoom(code){
+  try{
+    const res=await window.storage.get('room:'+code, true);
+    return res? JSON.parse(res.value) : null;
+  }catch(e){ return null; }
+}
+async function saveRoom(room){
+  room.updatedAt=Date.now();
+  try{ await window.storage.set('room:'+room.code, JSON.stringify(room), true); }
+  catch(e){ console.error('Mentési hiba', e); }
+  return room;
+}
+async function mutateRoom(code, fn){
+  const fresh=await loadRoom(code);
+  if(!fresh) return null;
+  const updated=fn(fresh);
+  if(updated===false) return fresh; // fn jelezheti, hogy nem kell írni (pl. hiba történt)
+  await saveRoom(fresh);
+  return fresh;
+}
+/* privát munkamenet-mentés (nem megosztott) — ez teszi lehetővé,
+   hogy egy oldal-újratöltés után ugyanaz a játékos automatikusan
+   visszatérjen a szobájába, ugyanazon az eszközön/fiókon. */
+async function saveSession(s){
+  try{ await window.storage.set('session', JSON.stringify(s), false); }catch(e){}
+}
+async function loadSession(){
+  try{ const r=await window.storage.get('session', false); return r? JSON.parse(r.value): null; }catch(e){ return null; }
+}
+async function clearSession(){
+  try{ await window.storage.delete('session', false); }catch(e){}
+}
+
+/* ---------- Helyi UI állapot ---------- */
+let ui={ screen:'loading', tempName:'', tempSuspect:null, joinCode:'', joinError:'', formError:'', joinPreview:null };
+let session={roomCode:null, playerId:null};
+let room=null;
+let pollTimer=null;
+let suggestForm={suspect:null,weapon:null};
+let accuseForm={suspect:null,weapon:null,room:null};
+let handShown=false;
+
+function me(){ return room? room.players.find(p=>p.id===session.playerId) : null; }
+function isHost(){ return room && room.hostId===session.playerId; }
+function currentPlayer(){ return room && room.turnOrder.length? room.players.find(p=>p.id===room.turnOrder[room.currentIdx]) : null; }
+function isMyTurn(){ const cp=currentPlayer(); return cp && session.playerId===cp.id; }
+
+function addLog(r, txt){ r.log.unshift(txt); if(r.log.length>80) r.log.pop(); }
+
+/* ---------- Modal segéd ---------- */
+function modal(html){
+  return new Promise(resolve=>{
+    const root=document.getElementById('modal-root');
+    const box=document.getElementById('modal-content');
+    box.innerHTML=html;
+    root.classList.add('open');
+    window.__modalResolve=(val)=>{ root.classList.remove('open'); resolve(val); };
+  });
+}
+
+/* ---------- Render dispatch ---------- */
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML=crestHTML()+topbarHTML()+bodyHTML();
+  wireEvents();
+}
+function crestHTML(){
+  return `<div class="crest">
+    <div class="eyebrow">Nyomozzunk együtt</div>
+    <h1 class="title-font">Supernatural Cluedo</h1>
+    <div class="sub">Valami sötét történt megint — derítsük ki, ki, mivel és hol</div>
+  </div>`;
+}
+function topbarHTML(){
+  if(!room || ui.screen==='loading') return '';
+  return `<div class="topbar">
+    <div class="room-chip">Szoba kód: <b>${room.code}</b></div>
+    <button class="ghost-btn" id="leaveRoom">Kilépés / új szoba</button>
+  </div>`;
+}
+function bodyHTML(){
+  if(ui.screen==='loading') return `<div class="card-panel" style="text-align:center;"><p class="waiting-note"><span class="dot-pulse"></span>Betöltés…</p></div>`;
+  if(ui.screen==='home') return homeHTML();
+  if(ui.screen==='create-setup') return joinCreateSetupHTML(true);
+  if(ui.screen==='join-code') return joinCodeHTML();
+  if(ui.screen==='join-setup') return joinCreateSetupHTML(false);
+  // innentől már van aktív szoba
+  if(!room) return homeHTML();
+  if(room.phase==='lobby') return lobbyHTML();
+  if(room.phase==='playing') return isMyTurn()? turnHTML() : spectatorHTML();
+  if(room.phase==='gameover') return gameoverHTML();
+  return '';
+}
+
+/* ---------- Kezdőképernyő ---------- */
+function homeHTML(){
+  return `<div class="card-panel">
+    <h2 style="text-align:center;margin-top:0;">Hogyan csatlakozol a nyomozáshoz?</h2>
+    <div class="home-choice">
+      <div class="home-card">
+        <div class="icon">🕯️</div>
+        <h3>Új nyomozás</h3>
+        <p>Nyiss egy szobát, és oszd meg a kódot a többi nyomozóval — ők a saját eszközükről lépnek be.</p>
+        <button class="big-btn" id="goCreate" style="margin:0;">Szoba létrehozása</button>
+      </div>
+      <div class="home-card">
+        <div class="icon">🔑</div>
+        <h3>Csatlakozás kóddal</h3>
+        <p>Kaptál egy 5 jegyű kódot valakitől? Add meg, és csatlakozz a folyamatban lévő nyomozáshoz.</p>
+        <button class="big-btn" id="goJoin" style="margin:0; background:linear-gradient(180deg,#6a8c81,var(--teal)); box-shadow:0 6px 18px rgba(92,155,143,.35);">Kód megadása</button>
+      </div>
+    </div>
+    <div class="err">${ui.formError||''}</div>
+  </div>`;
+}
+
+function joinCodeHTML(){
+  return `<div class="card-panel" style="max-width:420px; margin:0 auto;">
+    <h2 style="text-align:center; margin-top:0;">Add meg a szoba kódját</h2>
+    <input type="text" class="code-input" id="codeInput" maxlength="5" placeholder="PL: 7QX2K" value="${escapeHtml(ui.joinCode)}"/>
+    <div class="err">${ui.joinError||''}</div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:18px;">
+      <button class="ghost-btn" id="backHome">← Vissza</button>
+      <button class="big-btn" id="checkCode" style="margin:0;">Tovább</button>
+    </div>
+  </div>`;
+}
+
+function joinCreateSetupHTML(isCreate){
+  const takenIds = isCreate? [] : (ui.joinPreview? ui.joinPreview.players.map(p=>p.suspectId) : []);
+  const chips=SUSPECTS.map(s=>{
+    const taken=takenIds.includes(s.id);
+    const sel=ui.tempSuspect===s.id;
+    return `<span class="suspect-chip ${sel?'sel':''} ${taken?'taken':''}" data-sid="${s.id}">${s.icon} ${s.name}</span>`;
+  }).join('');
+  const roomInfo = !isCreate && ui.joinPreview ? `<p style="color:var(--muted); text-align:center; margin-top:-8px;">Csatlakozás a(z) <b style="color:var(--gold);">${escapeHtml(ui.joinPreview.code)}</b> szobához — eddig ${ui.joinPreview.players.length} nyomozó várakozik.</p>` : '';
+  return `<div class="card-panel" style="max-width:520px; margin:0 auto;">
+    <h2 style="margin-top:0; text-align:center;">Mutatkozz be</h2>
+    ${roomInfo}
+    <div class="name-row">
+      <input type="text" id="nameInput" placeholder="A neved" value="${escapeHtml(ui.tempName)}"/>
+      <div class="suspect-grid">${chips}</div>
+    </div>
+    <div class="err">${ui.formError||''}</div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+      <button class="ghost-btn" id="backStep">← Vissza</button>
+      <button class="big-btn" id="confirmSetup" style="margin:0;">${isCreate? 'Szoba létrehozása':'Csatlakozás'}</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Lobby ---------- */
+function lobbyHTML(){
+  const rows=room.players.map(p=>{
+    const s=SUSPECTS.find(x=>x.id===p.suspectId);
+    return `<div class="lobby-row">
+      <span style="font-size:20px;">${s.icon}</span>
+      <span class="who">${escapeHtml(p.name)} <span style="color:var(--muted); font-size:13px;">— ${s.name}</span></span>
+      ${p.id===room.hostId?'<span class="host-tag">Házigazda</span>':''}
+      ${p.id===session.playerId?'<span class="badge mine">Te</span>':''}
+    </div>`;
+  }).join('');
+  const canStart = room.players.length>=MIN_PLAYERS;
+  return `<div class="card-panel">
+    <h2 style="text-align:center; margin-top:0;">Várakozás a nyomozókra</h2>
+    <div class="code-display">
+      <div class="code">${room.code}</div>
+      <div class="hint">Ezt a kódot add meg a többieknek — bármelyik eszközről, a "Csatlakozás kóddal" gombbal léphetnek be.</div>
+    </div>
+    <div style="text-align:center;"><button class="ghost-btn" id="copyCode">📋 Kód másolása</button></div>
+    <div class="lobby-list">${rows}</div>
+    ${isHost()
+      ? `<button class="big-btn" id="startGame" ${canStart?'':'disabled'}>Nyomozás indítása (${room.players.length}/${MAX_PLAYERS})</button>
+         ${canStart?'':`<p class="waiting-note">Legalább ${MIN_PLAYERS} nyomozó kell az induláshoz.</p>`}`
+      : `<p class="waiting-note"><span class="dot-pulse"></span>Várakozás, hogy a házigazda elindítsa a nyomozást…</p>`}
+  </div>`;
+}
+
+/* ---------- Kör (aktív játékos) ---------- */
+function turnHTML(){
+  const p=me();
+  const susp=SUSPECTS.find(s=>s.id===p.suspectId);
+  let boardHTML='<div class="board">';
+  ROOMS.forEach(r=>{
+    const here=p.roomId===r.id;
+    let toks='';
+    room.players.forEach(pl=>{
+      if(pl.roomId===r.id){
+        const s=SUSPECTS.find(s=>s.id===pl.suspectId);
+        toks+=`<div class="tok" style="background:${s.color}" title="${escapeHtml(pl.name)}">${s.icon}</div>`;
+      }
+    });
+    boardHTML+=`<div class="room clickable ${here?'here':''}" data-room="${r.id}">
+      <div class="icon">${r.icon}</div><div class="name">${r.name}</div>
+      <div class="tokens">${toks}</div>
+    </div>`;
+  });
+  boardHTML+='</div>';
+
+  const suspectChoices=SUSPECTS.map(s=>`<div class="choice ${suggestForm.suspect===s.id?'sel':''}" data-kind="sg-suspect" data-id="${s.id}">${s.icon} ${s.name}</div>`).join('');
+  const weaponChoices=WEAPONS.map(w=>`<div class="choice ${suggestForm.weapon===w.id?'sel':''}" data-kind="sg-weapon" data-id="${w.id}">${w.icon} ${w.name}</div>`).join('');
+
+  const roomName = p.roomId ? getCard(p.roomId).name : '(még nincs kiválasztva)';
+  const canSuggest = p.roomId && !p.out;
+
+  const accSuspect=SUSPECTS.map(s=>`<div class="choice ${accuseForm.suspect===s.id?'sel':''}" data-kind="ac-suspect" data-id="${s.id}">${s.icon} ${s.name}</div>`).join('');
+  const accWeapon=WEAPONS.map(w=>`<div class="choice ${accuseForm.weapon===w.id?'sel':''}" data-kind="ac-weapon" data-id="${w.id}">${w.icon} ${w.name}</div>`).join('');
+  const accRoom=ROOMS.map(r=>`<div class="choice ${accuseForm.room===r.id?'sel':''}" data-kind="ac-room" data-id="${r.id}">${r.icon} ${r.name}</div>`).join('');
+
+  const handCards=p.hand.map(cid=>{const c=getCard(cid); return `<div class="hand-card">${c.icon} ${c.name}</div>`;}).join('');
+  const notebook=notebookHTML(p);
+
+  return `<div class="card-panel">
+    <div class="turn-header">
+      <div class="who">A te köröd, <b>${escapeHtml(p.name)}</b> <span style="color:var(--muted);">(${susp.name})</span></div>
+      <div>${p.out?'<span class="badge out">Vádad tévesnek bizonyult — csak bizonyítékot szolgáltathatsz</span>':'<span class="badge mine">Aktív nyomozó</span>'}</div>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="section-title">Helyszínek — kattints, hogy odautazz</div>
+        ${boardHTML}
+        <div style="margin-top:8px; color:var(--muted); font-size:14px;">Jelenlegi helyszín: <b style="color:var(--parchment)">${roomName}</b></div>
+
+        <div class="section-title">Gyanúsítás ${canSuggest?'':'<span style="color:var(--muted); font-weight:normal;">(előbb lépj be egy szobába)</span>'}</div>
+        <div class="choice-grid">${suspectChoices}</div>
+        <div class="choice-grid" style="margin-top:8px;">${weaponChoices}</div>
+        <div class="actions-row">
+          <button class="big-btn" id="doSuggest" style="margin:0;" ${(!canSuggest || !suggestForm.suspect || !suggestForm.weapon)?'disabled':''}>Gyanút fogok! 🔎</button>
+        </div>
+
+        <div class="section-title">Vád emelése</div>
+        <div class="choice-grid">${accSuspect}</div>
+        <div class="choice-grid" style="margin-top:8px;">${accWeapon}</div>
+        <div class="choice-grid" style="margin-top:8px;">${accRoom}</div>
+        <div class="actions-row">
+          <button class="big-btn" id="doAccuse" style="margin:0; background:linear-gradient(180deg,#7d5a1f,var(--gold)); color:#241a05;" ${(!accuseForm.suspect||!accuseForm.weapon||!accuseForm.room||p.out)?'disabled':''}>Vádat emelek! ⚖️</button>
+        </div>
+        ${p.out?'<div style="color:var(--muted); font-size:13px; margin-top:6px;">Egy tévesen vádoló nyomozó nem próbálkozhat újra.</div>':''}
+      </div>
+
+      <div class="side-panel">
+        <div class="parch hand-box">
+          <b style="font-family:'Cinzel',serif;">Saját lapjaid</b>
+          <div class="hand-cards ${handShown?'shown':''}" id="handCards">${handCards}</div>
+          <button class="ghost-btn reveal-toggle" id="toggleHand" style="color:var(--ink); border-color:#b8a978;">${handShown?'Elrejtem':'Megnézem a lapjaimat'}</button>
+        </div>
+        <div class="parch">
+          <b style="font-family:'Cinzel',serif;">Jegyzetfüzet</b>
+          <div style="font-size:12px; color:#6b5a35; margin:4px 0 8px;">Kattints a cellákra: üres → X (kizárva) → ✓ (gyanú) → üres. Csak te látod.</div>
+          ${notebook}
+        </div>
+        <div class="card-panel" style="padding:14px;">
+          <b style="font-family:'Cinzel',serif;">Az események krónikája</b>
+          <div class="log-box">${room.log.length?room.log.map(l=>`<div>${l}</div>`).join(''):'<div>Még nem történt semmi...</div>'}</div>
+        </div>
+        <button class="big-btn" id="endTurn" style="margin:0; background:linear-gradient(180deg,#3a3250,#241f33); color:var(--parchment); box-shadow:none; border:1px solid var(--panel-line);">Kör vége — jöhet a következő nyomozó →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Néző nézet (nem az én köröm) ---------- */
+function spectatorHTML(){
+  const p=me();
+  const cp=currentPlayer();
+  const cpSusp=SUSPECTS.find(s=>s.id===cp.suspectId);
+  let boardHTML='<div class="board">';
+  ROOMS.forEach(r=>{
+    let toks='';
+    room.players.forEach(pl=>{
+      if(pl.roomId===r.id){
+        const s=SUSPECTS.find(s=>s.id===pl.suspectId);
+        toks+=`<div class="tok" style="background:${s.color}" title="${escapeHtml(pl.name)}">${s.icon}</div>`;
+      }
+    });
+    boardHTML+=`<div class="room"><div class="icon">${r.icon}</div><div class="name">${r.name}</div><div class="tokens">${toks}</div></div>`;
+  });
+  boardHTML+='</div>';
+  const handCards=p.hand.map(cid=>{const c=getCard(cid); return `<div class="hand-card">${c.icon} ${c.name}</div>`;}).join('');
+  const notebook=notebookHTML(p);
+  return `<div class="card-panel">
+    <div class="spectator-wrap">
+      <div class="seal">${cpSusp.icon}</div>
+      <h2 style="margin-bottom:4px;"><b style="color:var(--gold);">${escapeHtml(cp.name)}</b> köre</h2>
+      <p class="waiting-note" style="margin-top:0;"><span class="dot-pulse"></span>Amíg rád kerül a sor, nézd át a jegyzeteidet — a nézet pár másodpercenként frissül.</p>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="section-title">Helyszínek</div>
+        ${boardHTML}
+        <div class="section-title">Az események krónikája</div>
+        <div class="card-panel" style="padding:14px;">
+          <div class="log-box">${room.log.length?room.log.map(l=>`<div>${l}</div>`).join(''):'<div>Még nem történt semmi...</div>'}</div>
+        </div>
+      </div>
+      <div class="side-panel">
+        <div class="parch hand-box">
+          <b style="font-family:'Cinzel',serif;">Saját lapjaid</b>
+          <div class="hand-cards ${handShown?'shown':''}" id="handCards">${handCards}</div>
+          <button class="ghost-btn reveal-toggle" id="toggleHand" style="color:var(--ink); border-color:#b8a978;">${handShown?'Elrejtem':'Megnézem a lapjaimat'}</button>
+        </div>
+        <div class="parch">
+          <b style="font-family:'Cinzel',serif;">Jegyzetfüzet</b>
+          <div style="font-size:12px; color:#6b5a35; margin:4px 0 8px;">Csak te látod, bármikor jegyzetelhetsz.</div>
+          ${notebook}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function notebookHTML(p){
+  function cell(cid){
+    const v=p.notes[cid]||0;
+    const cls=v===1?'x':v===2?'check':'';
+    const sym=v===1?'X':v===2?'✓':'';
+    return `<td class="nb-cell ${cls}" data-cell="${cid}">${sym}</td>`;
+  }
+  let rowsS=SUSPECTS.map(s=>`<tr><td class="label">${s.icon} ${s.name}</td>${cell(s.id)}</tr>`).join('');
+  let rowsR=ROOMS.map(r=>`<tr><td class="label">${r.icon} ${r.name}</td>${cell(r.id)}</tr>`).join('');
+  let rowsW=WEAPONS.map(w=>`<tr><td class="label">${w.icon} ${w.name}</td>${cell(w.id)}</tr>`).join('');
+  return `<table class="nb"><thead><tr><th>Lap</th><th>Jelölés</th></tr></thead><tbody>${rowsS}${rowsR}${rowsW}</tbody></table>`;
+}
+
+function gameoverHTML(){
+  const sol=room.solution;
+  const sSusp=getCard(sol.suspect), sRoom=getCard(sol.room), sWeap=getCard(sol.weapon);
+  return `<div class="card-panel" style="text-align:center;">
+    <h2 style="color:var(--gold);">${room.winner? 'Az ügy lezárva!' : 'Az igazság homályban marad...'}</h2>
+    ${room.winner?`<p>${escapeHtml(room.winner)} helyesen leplezte le az igazságot!</p>`:`<p>Minden nyomozó tévedett. Az igazság most derül ki.</p>`}
+    <div class="card-reveal">
+      <div class="icon">${sSusp.icon}</div><div class="name">${sSusp.name}</div>
+      <div style="margin:6px 0;">volt, aki tettét elkövette</div>
+      <div class="icon">${sWeap.icon}</div><div class="name">${sWeap.name}</div>
+      <div style="margin:6px 0;">segítségével</div>
+      <div class="icon">${sRoom.icon}</div><div class="name">${sRoom.name}</div>
+      <div style="margin:6px 0;">helyszínen.</div>
+    </div>
+    ${isHost()? `<button class="big-btn" id="restartRoom">Új nyomozás — ugyanezzel a csapattal</button>`
+               : `<p class="waiting-note">Várakozás, hogy a házigazda új nyomozást indítson…</p>`}
+    <div><button class="ghost-btn" id="leaveRoom2" style="margin-top:12px;">Kilépés a szobából</button></div>
+  </div>`;
+}
+
+/* ---------- Játék logika ---------- */
+function dealAndStart(r){
+  const solSuspect=SUSPECTS[Math.floor(Math.random()*SUSPECTS.length)].id;
+  const solRoom=ROOMS[Math.floor(Math.random()*ROOMS.length)].id;
+  const solWeapon=WEAPONS[Math.floor(Math.random()*WEAPONS.length)].id;
+  r.solution={suspect:solSuspect,room:solRoom,weapon:solWeapon};
+  let deck=ALL_CARDS.filter(c=>c.id!==solSuspect && c.id!==solRoom && c.id!==solWeapon).map(c=>c.id);
+  deck=shuffle(deck);
+  r.players.forEach(p=>{p.hand=[]; p.notes={}; p.out=false; p.roomId=null;});
+  let i=0;
+  while(deck.length){ r.players[i % r.players.length].hand.push(deck.shift()); i++; }
+  r.players.forEach(p=>{ p.hand.forEach(cid=>{p.notes[cid]=1;}); });
+  r.turnOrder=shuffle(r.players.map(p=>p.id));
+  r.currentIdx=0;
+  r.log=[];
+  r.winner=null;
+  addLog(r, 'A nyomozás elkezdődött. Valaki — vagy valami — sötét tettet követett el a Házban.');
+  r.phase='playing';
+}
+
+async function doSuggestion(){
+  const p=me();
+  const {suspect,weapon}=suggestForm;
+  const roomId=p.roomId;
+  const suspC=getCard(suspect), weapC=getCard(weapon), roomC=getCard(roomId);
+
+  const order=room.turnOrder;
+  const myPos=order.indexOf(p.id);
+  let responder=null, card=null;
+  for(let k=1;k<order.length;k++){
+    const cand=room.players.find(pl=>pl.id===order[(myPos+k)%order.length]);
+    const matches=cand.hand.filter(c=>c===suspect||c===weapon||c===roomId);
+    if(matches.length){ responder=cand; card=matches[Math.floor(Math.random()*matches.length)]; break; }
+  }
+
+  await mutateRoom(room.code, r=>{
+    const mp=r.players.find(pl=>pl.id===p.id);
+    addLog(r, `<b>${escapeHtml(p.name)}</b> gyanút fog: ${suspC.icon} ${suspC.name} — ${weapC.icon} ${weapC.name} — ${roomC.icon} ${roomC.name}`);
+    if(responder){
+      addLog(r, `${escapeHtml(responder.name)} bizonyítékot mutatott ${escapeHtml(p.name)}-nak (privát).`);
+      mp.notes[card]=1;
+    } else {
+      addLog(r, `Senki sem tudta megcáfolni ${escapeHtml(p.name)} gyanúját...`);
+    }
+    room=r;
+  });
+
+  if(responder){
+    const cc=getCard(card);
+    await modal(`<h3>${escapeHtml(responder.name)} bizonyítékot mutat neked</h3>
+      <div class="card-reveal"><div class="icon">${cc.icon}</div><div class="name">${cc.name}</div></div>
+      <p style="color:var(--muted); font-size:13px;">Ezt csak te látod — a többiek csak annyit tudnak, hogy történt cáfolat.</p>
+      <div class="modal-actions"><button class="big-btn" style="margin:0;" onclick="window.__modalResolve(true)">Rendben, folytatom a nyomozást</button></div>`);
+  } else {
+    await modal(`<h3>Senki sem tudott cáfolni</h3>
+      <p>Egyetlen másik nyomozó sem tudta megcáfolni a gyanúdat.</p>
+      <div class="modal-actions"><button class="big-btn" style="margin:0;" onclick="window.__modalResolve(true)">Rendben</button></div>`);
+  }
+  suggestForm={suspect:null,weapon:null};
+  render();
+}
+
+async function doAccusation(){
+  const p=me();
+  const {suspect,weapon,room:roomId}=accuseForm;
+  const correct = suspect===room.solution.suspect && weapon===room.solution.weapon && roomId===room.solution.room;
+  await mutateRoom(room.code, r=>{
+    const mp=r.players.find(pl=>pl.id===p.id);
+    if(correct){
+      r.winner=p.name;
+      addLog(r, `<b>${escapeHtml(p.name)}</b> vádat emelt — és igaza volt!`);
+      r.phase='gameover';
+    } else {
+      mp.out=true;
+      addLog(r, `<b>${escapeHtml(p.name)}</b> vádat emelt, de tévedett. Kiesett a győzelemért folyó versenyből.`);
+      if(r.players.every(pl=>pl.out)){ r.winner=null; r.phase='gameover'; }
+    }
+    room=r;
+  });
+  if(!correct && room.phase!=='gameover'){
+    await modal(`<h3>Téves vád...</h3>
+      <p>${escapeHtml(p.name)}, a bizonyítékaid nem egyeznek az igazsággal. Innentől nem emelhetsz több vádat, de a nyomozás veled is folytatódik.</p>
+      <div class="modal-actions"><button class="big-btn" style="margin:0;" onclick="window.__modalResolve(true)">Értem</button></div>`);
+  }
+  accuseForm={suspect:null,weapon:null,room:null};
+  render();
+}
+
+async function nextTurn(){
+  await mutateRoom(room.code, r=>{
+    r.currentIdx=(r.currentIdx+1)%r.turnOrder.length;
+    room=r;
+  });
+  handShown=false;
+  suggestForm={suspect:null,weapon:null};
+  accuseForm={suspect:null,weapon:null,room:null};
+  render();
+}
+
+/* ---------- Csatlakozás / létrehozás folyamatok ---------- */
+async function createRoom(){
+  ui.formError='';
+  if(!ui.tempName.trim()){ ui.formError='Adj meg egy nevet.'; render(); return; }
+  if(!ui.tempSuspect){ ui.formError='Válassz egy karaktert.'; render(); return; }
+  let code, existing;
+  do{ code=genCode(); existing=await loadRoom(code); }while(existing);
+  const player={id:makeId(), name:ui.tempName.trim(), suspectId:ui.tempSuspect, hand:[], out:false, roomId:null, notes:{}};
+  const newRoom={
+    code, phase:'lobby', players:[player], hostId:player.id,
+    turnOrder:[], currentIdx:0, log:[], solution:null, winner:null,
+    createdAt:Date.now(), updatedAt:Date.now()
+  };
+  await saveRoom(newRoom);
+  session={roomCode:code, playerId:player.id};
+  await saveSession(session);
+  room=newRoom;
+  ui.screen='in-room';
+  startPolling();
+  render();
+}
+
+async function joinRoom(){
+  ui.formError='';
+  if(!ui.tempName.trim()){ ui.formError='Adj meg egy nevet.'; render(); return; }
+  if(!ui.tempSuspect){ ui.formError='Válassz egy karaktert.'; render(); return; }
+  const code=ui.joinCode.toUpperCase();
+  const player={id:makeId(), name:ui.tempName.trim(), suspectId:ui.tempSuspect, hand:[], out:false, roomId:null, notes:{}};
+  let failReason=null;
+  const updated=await mutateRoom(code, r=>{
+    if(r.phase!=='lobby'){ failReason='A nyomozás már elkezdődött, nem lehet csatlakozni.'; return false; }
+    if(r.players.length>=MAX_PLAYERS){ failReason='Ez a szoba már megtelt.'; return false; }
+    if(r.players.some(p=>p.suspectId===player.suspectId)){ failReason='Időközben valaki más választotta ezt a karaktert — válassz másikat.'; return false; }
+    r.players.push(player);
+  });
+  if(failReason){ ui.formError=failReason; ui.joinPreview=updated; render(); return; }
+  session={roomCode:code, playerId:player.id};
+  await saveSession(session);
+  room=updated;
+  ui.screen='in-room';
+  startPolling();
+  render();
+}
+
+async function startGameHost(){
+  const updated=await mutateRoom(room.code, r=>{
+    if(r.players.length<MIN_PLAYERS) return false;
+    dealAndStart(r);
+  });
+  room=updated;
+  render();
+}
+
+async function restartRoomHost(){
+  const updated=await mutateRoom(room.code, r=>{
+    r.phase='lobby';
+    r.players.forEach(p=>{p.hand=[]; p.notes={}; p.out=false; p.roomId=null;});
+    r.solution=null; r.turnOrder=[]; r.currentIdx=0; r.log=[]; r.winner=null;
+  });
+  room=updated;
+  render();
+}
+
+async function leaveRoom(){
+  stopPolling();
+  await clearSession();
+  session={roomCode:null, playerId:null};
+  room=null;
+  ui={screen:'home', tempName:'', tempSuspect:null, joinCode:'', joinError:'', formError:'', joinPreview:null};
+  render();
+}
+
+/* ---------- Frissítés (polling) ---------- */
+function startPolling(){
+  if(pollTimer) return;
+  pollTimer=setInterval(async ()=>{
+    if(!session.roomCode) return;
+    const modalOpen=document.getElementById('modal-root').classList.contains('open');
+    if(modalOpen) return;
+    const r=await loadRoom(session.roomCode);
+    if(r){ room=r; render(); }
+  }, POLL_MS);
+}
+function stopPolling(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
+
+/* ---------- Indítás ---------- */
+async function init(){
+  const s=await loadSession();
+  if(s && s.roomCode && s.playerId){
+    const r=await loadRoom(s.roomCode);
+    if(r && r.players.some(p=>p.id===s.playerId)){
+      session=s; room=r; ui.screen='in-room';
+      startPolling(); render(); return;
+    }
+  }
+  ui.screen='home';
+  render();
+}
+
+/* ---------- Eseménykötés ---------- */
+function wireEvents(){
+  const app=document.getElementById('app');
+
+  const leaveBtn=document.getElementById('leaveRoom');
+  if(leaveBtn) leaveBtn.onclick=()=>leaveRoom();
+  const leaveBtn2=document.getElementById('leaveRoom2');
+  if(leaveBtn2) leaveBtn2.onclick=()=>leaveRoom();
+
+  const goCreate=document.getElementById('goCreate');
+  if(goCreate) goCreate.onclick=()=>{ ui.screen='create-setup'; ui.tempName=''; ui.tempSuspect=null; ui.formError=''; render(); };
+  const goJoin=document.getElementById('goJoin');
+  if(goJoin) goJoin.onclick=()=>{ ui.screen='join-code'; ui.joinCode=''; ui.joinError=''; render(); };
+  const backHome=document.getElementById('backHome');
+  if(backHome) backHome.onclick=()=>{ ui.screen='home'; render(); };
+  const backStep=document.getElementById('backStep');
+  if(backStep) backStep.onclick=()=>{ ui.screen = ui.joinPreview? 'join-code' : 'home'; render(); };
+
+  const codeInput=document.getElementById('codeInput');
+  if(codeInput){
+    codeInput.oninput=()=>{ ui.joinCode=codeInput.value.toUpperCase(); };
+    codeInput.onkeydown=(e)=>{ if(e.key==='Enter') document.getElementById('checkCode').click(); };
+  }
+  const checkCode=document.getElementById('checkCode');
+  if(checkCode) checkCode.onclick=async ()=>{
+    const code=ui.joinCode.trim().toUpperCase();
+    if(code.length<5){ ui.joinError='A kód 5 karakter hosszú.'; render(); return; }
+    const r=await loadRoom(code);
+    if(!r){ ui.joinError='Nincs ilyen kódú szoba. Ellenőrizd, jól írtad-e be.'; render(); return; }
+    if(r.phase!=='lobby'){ ui.joinError='Ez a nyomozás már elkezdődött.'; render(); return; }
+    if(r.players.length>=MAX_PLAYERS){ ui.joinError='Ez a szoba már megtelt.'; render(); return; }
+    ui.joinCode=code; ui.joinPreview=r; ui.tempName=''; ui.tempSuspect=null; ui.formError='';
+    ui.screen='join-setup'; render();
+  };
+
+  const nameInput=document.getElementById('nameInput');
+  if(nameInput) nameInput.oninput=()=>{ ui.tempName=nameInput.value; };
+  app.querySelectorAll('.suspect-chip').forEach(el=>{
+    if(el.classList.contains('taken')) return;
+    el.onclick=()=>{ ui.tempSuspect = ui.tempSuspect===el.dataset.sid ? null : el.dataset.sid; render(); };
+  });
+  const confirmSetup=document.getElementById('confirmSetup');
+  if(confirmSetup) confirmSetup.onclick=()=>{
+    if(ui.screen==='create-setup') createRoom(); else joinRoom();
+  };
+
+  const copyCode=document.getElementById('copyCode');
+  if(copyCode) copyCode.onclick=async ()=>{
+    try{ await navigator.clipboard.writeText(room.code); copyCode.textContent='✅ Másolva!'; setTimeout(()=>{copyCode.textContent='📋 Kód másolása';},1500);}
+    catch(e){ copyCode.textContent=room.code; }
+  };
+  const startGame=document.getElementById('startGame');
+  if(startGame) startGame.onclick=()=>startGameHost();
+  const restartRoom=document.getElementById('restartRoom');
+  if(restartRoom) restartRoom.onclick=()=>restartRoomHost();
+
+  app.querySelectorAll('.room.clickable').forEach(el=>{
+    el.onclick=()=>{
+      const p=me();
+      if(p.out){ p.roomId=el.dataset.room; }
+      p.roomId=el.dataset.room;
+      render();
+      mutateRoom(room.code, r=>{ r.players.find(pl=>pl.id===p.id).roomId=el.dataset.room; room=r; });
+    };
+  });
+
+  app.querySelectorAll('[data-kind]').forEach(el=>{
+    el.onclick=()=>{
+      const kind=el.dataset.kind, id=el.dataset.id;
+      if(kind==='sg-suspect') suggestForm.suspect=id;
+      if(kind==='sg-weapon') suggestForm.weapon=id;
+      if(kind==='ac-suspect') accuseForm.suspect=id;
+      if(kind==='ac-weapon') accuseForm.weapon=id;
+      if(kind==='ac-room') accuseForm.room=id;
+      render();
+    };
+  });
+
+  const doSuggest=document.getElementById('doSuggest');
+  if(doSuggest) doSuggest.onclick=()=>doSuggestion();
+  const doAccuse=document.getElementById('doAccuse');
+  if(doAccuse) doAccuse.onclick=()=>doAccusation();
+
+  const toggleHand=document.getElementById('toggleHand');
+  if(toggleHand) toggleHand.onclick=()=>{ handShown=!handShown; render(); };
+
+  app.querySelectorAll('.nb-cell').forEach(el=>{
+    el.onclick=()=>{
+      const p=me();
+      const cid=el.dataset.cell;
+      const cur=p.notes[cid]||0;
+      p.notes[cid]=(cur+1)%3;
+      render();
+      mutateRoom(room.code, r=>{ r.players.find(pl=>pl.id===p.id).notes[cid]=p.notes[cid]; room=r; });
+    };
+  });
+
+  const endTurn=document.getElementById('endTurn');
+  if(endTurn) endTurn.onclick=()=>nextTurn();
+}
+
+init();
+</script>
+<footer style="max-width:1180px;margin:0 auto;padding:0 20px;">Többjátékos, online mód — mindenki a saját eszközéről csatlakozik a szoba kódjával, nincs szükség a képernyő továbbadására. Nem hivatalos, rajongó által készített játék a Supernatural sorozat ihletésével, nem áll kapcsolatban a sorozat alkotóival vagy jogtulajdonosaival.</footer>
+</body>
+</html>
